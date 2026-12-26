@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import "./globals.css";
@@ -17,13 +18,14 @@ const geistMono = Geist_Mono({
 // সাইটের ডিফল্ট টাইটেল ও বর্ণনা
 export const metadata: Metadata = {
   title: {
-    default: "KrishiHaat",
+    default: "KrishiHaat | Fresh Harvests, Direct from Farmers",
     template: "%s | KrishiHaat",
   },
-  description: "KrishiHaat connects farmers and buyers directly.",
+  description:
+    "KrishiHaat connects Bangladeshi farmers and buyers directly through fresh, pre-ordered harvests.",
 };
 
-// পুরো অ্যাপের মূল লেআউট: নেভবার, পেজের কনটেন্ট ও ফুটার
+// পুরো অ্যাপের মূল লেআউট: নেভবার, পেজের কনটেন্ট, ফুটার ও toast
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );

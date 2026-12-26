@@ -5,7 +5,12 @@ import type { Role } from "./types";
 
 // সার্ভার সাইডে বর্তমান সেশন পড়ি
 export async function getServerSession() {
-  return auth.api.getSession({ headers: await headers() });
+  try {
+    return await auth.api.getSession({ headers: await headers() });
+  } catch (error) {
+    console.error("Session lookup failed:", error);
+    return null;
+  }
 }
 
 // লগইন করা ইউজার দরকার; না থাকলে /login এ পাঠাই
@@ -21,11 +26,4 @@ export async function requireRole(role: Role) {
   const currentRole = ((session.user as { role?: Role }).role ?? "user") as Role;
   if (currentRole !== role) redirect(`/dashboard/${currentRole}`);
   return session;
-}
-
-// লগইন থাকলে role অনুযায়ী ড্যাশবোর্ডের পথ
-export function dashboardPath(role: string) {
-  if (role === "admin") return "/dashboard/admin";
-  if (role === "operator") return "/dashboard/operator";
-  return "/dashboard/user";
 }
