@@ -10,14 +10,11 @@ const baseURL = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace
   ""
 );
 
-// ডেভেলপমেন্টে hot reload-এ যেন একাধিক MongoClient না তৈরি হয়
-const globalForAuth = globalThis as unknown as { authMongoClient?: MongoClient };
+// প্রতিবার module load-এ নতুন client বানাই, যাতে dev server env reload বা
+// hot reload-এর পর পুরোনো closed MongoClient পুনরায় ব্যবহার না হয়
 const mongoUri =
   process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/krishihaat";
-const mongoClient = globalForAuth.authMongoClient ?? new MongoClient(mongoUri);
-if (process.env.NODE_ENV !== "production") {
-  globalForAuth.authMongoClient = mongoClient;
-}
+const mongoClient = new MongoClient(mongoUri);
 
 const db = mongoClient.db(process.env.MONGODB_DB_NAME || undefined);
 
