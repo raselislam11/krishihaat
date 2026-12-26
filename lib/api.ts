@@ -1,4 +1,4 @@
-// Express সার্ভারের বেস URL ও health রেসপন্সের টাইপ
+// Express সার্ভারের বেস URL ও public API helper
 
 const rawApiUrl =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
@@ -43,4 +43,16 @@ export async function getHealth(): Promise<
   } catch {
     return { ok: false, error: "Could not reach the server" };
   }
+}
+
+// Bearer টোকেন ছাড়া public GET রিকোয়েস্ট (server বা client দুটোতেই চলে)
+export async function apiGet<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { cache: "no-store" });
+  const data = (await response.json().catch(() => ({}))) as T & {
+    message?: string;
+  };
+  if (!response.ok) {
+    throw new Error(data.message || "Could not load data");
+  }
+  return data;
 }
